@@ -1,7 +1,6 @@
 importScripts('/src/js/idb.js');
 importScripts('/src/js/utility.js');
 
-
 var CACHE_STATIC_NAME = 'static-v7';
 var CACHE_DYNAMIC_NAME = 'dynamic-v6';
 var STATIC_FILES = [
@@ -19,9 +18,9 @@ var STATIC_FILES = [
   'https://cdnjs.cloudflare.com/ajax/libs/material-design-lite/1.3.0/material.indigo-pink.min.css'
 ];
 
+// 1. Instalación y Precaché del App Shell
 self.addEventListener('install', function (event) {
   console.log('[Service Worker] Installing Service Worker ...', event);
-
   event.waitUntil(
     caches.open(CACHE_STATIC_NAME)
       .then(function (cache) {
@@ -31,9 +30,9 @@ self.addEventListener('install', function (event) {
   );
 });
 
+// 2. Activación y limpieza de cachés viejos
 self.addEventListener('activate', function (event) {
   console.log('[Service Worker] Activating Service Worker ....', event);
-
   event.waitUntil(
     caches.keys()
       .then(function (keyList) {
@@ -47,30 +46,15 @@ self.addEventListener('activate', function (event) {
         );
       })
   );
-
   return self.clients.claim();
 });
 
-function isInArray(string, array) {
-  var cachePath;
-  if (string.indexOf(self.origin) === 0) {
-    console.log('matched ', string);
-    // request targets domain where we serve the page from (i.e. NOT a CDN)
-    cachePath = string.substring(self.origin.length); // take the part of the URL AFTER the domain (e.g. after localhost:8080)
-  } else {
-    cachePath = string;
-  }
-  return array.indexOf(cachePath) > -1;
-}
-
-// Cache-then-network para Firebase
+// 3. Estrategia de Fetch (Cache-then-network para Firebase y Cache-fallback para lo demás)
 self.addEventListener('fetch', function (event) {
-
-  var url = 'https://uteq-9e4e6-default-rtdb.firebaseio.com/POST.json';
+  var url = 'https://uteq-2f3ca-default-rtdb.firebaseio.com/POST.json';
 
   if (event.request.url.indexOf(url) > -1) {
     event.respondWith(
-      // 👇 Agregamos { cache: 'no-cache' } aquí para forzar al navegador a ir directo a Firebase
       fetch(event.request, { cache: 'no-cache' })
         .then(function (res) {
           var clonedRes = res.clone();
@@ -78,11 +62,11 @@ self.addEventListener('fetch', function (event) {
             .then(function () {
               return clonedRes.json();
             })
-          .then(function (data) {
-            for (var key in data) {
-              writeData('posts', data[key]);
-            }
-          });
+            .then(function (data) {
+              for (var key in data) {
+                writeData('posts', data[key]);
+              }
+            });
           return res;
         })
     );
@@ -108,6 +92,48 @@ self.addEventListener('fetch', function (event) {
                   });
               });
           }
+        })
+    );
+  }
+});
+
+// 4. Background Sync: Sincronizar publicaciones sin duplicar usando PUT y ID limpio
+self.addEventListener('sync', function(event) {
+  console.log('[Service Worker] Background syncing', event); 
+  
+  if (event.tag === 'sync-new-posts') {
+    console.log('[Service Worker] Syncing new posts with PUT...'); 
+    
+    event.waitUntil(
+      readAllData('sync-posts')
+        .then(function(data) {
+          var syncPromises = data.map(function(dt) {
+            var cleanId = dt.id.replace(/[:\.]/g, '-');
+            var singlePostUrl = 'https://uteq-2f3ca-default-rtdb.firebaseio.com/POST/' + cleanId + '.json';
+
+            return fetch(singlePostUrl, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify({
+                id: dt.id,
+                title: dt.title,    
+                location: dt.location,
+                image: dt.image      
+              })
+            })
+            .then(function(res) {
+              return res.json();
+            })
+            .then(function(resData) {
+              console.log('✅ ¡Post sincronizado desde Background Sync con éxito!', resData);
+              return deleteItemFromData('sync-posts', dt.id);
+            });
+          });
+
+          return Promise.all(syncPromises);
         })
     );
   }
