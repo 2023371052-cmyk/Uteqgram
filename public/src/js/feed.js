@@ -11,9 +11,11 @@ var locationInput = document.querySelector('#location');
 var videoPlayer = document.querySelector('#player');
 var canvasElement = document.querySelector('#canvas');
 var captureButton = document.querySelector('#capture-btn');
+var switchCameraButton = document.querySelector('#switch-camera-btn');
 var imagePicker = document.querySelector('#image-picker');
 var imagePickerArea = document.querySelector('#pick-image');
 var pictureDataUrl = null;
+var currentFacingMode = 'environment'; // 'environment' = trasera, 'user' = frontal
 
 // Tu URL real de Firebase Realtime Database
 var url = 'https://uteq-2f3ca-default-rtdb.firebaseio.com/POST.json';
@@ -23,9 +25,23 @@ function normalizePostId(rawId) {
   return String(rawId || Date.now()).replace(/[:\.]/g, '-');
 }
 
-function initializeMedia() {
+function stopCameraStream() {
+  if (videoPlayer && videoPlayer.srcObject) {
+    videoPlayer.srcObject.getVideoTracks().forEach(function (track) {
+      track.stop();
+    });
+    videoPlayer.srcObject = null;
+  }
+}
+
+function initializeMedia(facingMode) {
+  if (facingMode) {
+    currentFacingMode = facingMode;
+  }
+
   pictureDataUrl = null;
   if (canvasElement) canvasElement.style.display = 'none';
+  stopCameraStream();
 
   if (!('mediaDevices' in navigator)) {
     navigator.mediaDevices = {};
@@ -43,28 +59,30 @@ function initializeMedia() {
     };
   }
 
-  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode } })
     .then(function (stream) {
       videoPlayer.srcObject = stream;
       videoPlayer.style.display = 'block';
+      videoPlayer.style.transform = (currentFacingMode === 'user') ? 'scaleX(-1)' : 'none';
+
       if (captureButton) captureButton.style.display = 'inline-block';
+      if (switchCameraButton) switchCameraButton.style.display = 'inline-block';
       if (imagePickerArea) imagePickerArea.style.display = 'none';
     })
     .catch(function (err) {
       console.log('Cámara no disponible o permiso denegado, usando selector de archivos:', err);
       if (videoPlayer) videoPlayer.style.display = 'none';
       if (captureButton) captureButton.style.display = 'none';
+      if (switchCameraButton) switchCameraButton.style.display = 'none';
       if (imagePickerArea) imagePickerArea.style.display = 'block';
     });
 }
 
-function stopCameraStream() {
-  if (videoPlayer && videoPlayer.srcObject) {
-    videoPlayer.srcObject.getVideoTracks().forEach(function (track) {
-      track.stop();
-    });
-    videoPlayer.srcObject = null;
-  }
+if (switchCameraButton) {
+  switchCameraButton.addEventListener('click', function () {
+    var nextMode = (currentFacingMode === 'environment') ? 'user' : 'environment';
+    initializeMedia(nextMode);
+  });
 }
 
 if (captureButton) {
@@ -72,10 +90,20 @@ if (captureButton) {
     canvasElement.style.display = 'block';
     videoPlayer.style.display = 'none';
     captureButton.style.display = 'none';
+    if (switchCameraButton) switchCameraButton.style.display = 'none';
 
     var context = canvasElement.getContext('2d');
     var ratio = videoPlayer.videoWidth ? (videoPlayer.videoHeight / videoPlayer.videoWidth) : 0.75;
-    context.drawImage(videoPlayer, 0, 0, canvasElement.width, canvasElement.width * ratio);
+    var targetHeight = canvasElement.width * ratio;
+
+    context.save();
+    if (currentFacingMode === 'user') {
+      context.translate(canvasElement.width, 0);
+      context.scale(-1, 1);
+    }
+    context.drawImage(videoPlayer, 0, 0, canvasElement.width, targetHeight);
+    context.restore();
+
     stopCameraStream();
 
     // Comprimimos a JPEG para que viaje ligero hacia Firebase e IndexedDB
@@ -105,7 +133,7 @@ if (imagePicker) {
 
 function openCreatePostModal() {
   createPostArea.style.transform = 'translateY(0)';
-  initializeMedia();
+  initializeMedia('environment');
 }
 
 function closeCreatePostModal() {
@@ -114,6 +142,7 @@ function closeCreatePostModal() {
   if (imagePickerArea) imagePickerArea.style.display = 'none';
   if (canvasElement) canvasElement.style.display = 'none';
   if (captureButton) captureButton.style.display = 'none';
+  if (switchCameraButton) switchCameraButton.style.display = 'none';
   stopCameraStream();
 }
 

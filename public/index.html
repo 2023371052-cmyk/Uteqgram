@@ -60,9 +60,13 @@
           <div style="text-align: center; margin-bottom: 12px;">
             <video id="player" autoplay playsinline style="width: 100%; max-width: 320px; border-radius: 6px; display: none;"></video>
             <canvas id="canvas" width="320" height="240" style="width: 100%; max-width: 320px; border-radius: 6px; display: none;"></canvas>
-            <div style="margin-top: 8px;">
+            <div style="margin-top: 8px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
               <button class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored" id="capture-btn" type="button" style="display: none;">
                 Tomar Foto
+              </button>
+              <button class="mdl-button mdl-js-button mdl-button--raised" id="switch-camera-btn" type="button" style="display: none;">
+                <i class="material-icons" style="vertical-align: middle; margin-right: 4px;">cameraswitch</i>
+                Voltear Cámara
               </button>
             </div>
             <div id="pick-image" style="display: none; margin-top: 8px;">
