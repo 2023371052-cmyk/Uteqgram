@@ -12,7 +12,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/material-design-lite/1.3.0/material.indigo-pink.min.css">
   <link rel="stylesheet" href="/src/css/app.css">
   <link rel="stylesheet" href="/src/css/feed.css">
-<link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="/manifest.json">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
         <!-- Navigation. We hide it in small screens. -->
         <nav class="mdl-navigation mdl-layout--large-screen-only">
           <a class="mdl-navigation__link" href="/">Feed</a>
-          <a class="mdl-navigation__link" href="/help">Help</a>
+          <a class="mdl-navigation__link" href="/help/">Help</a>
           <div class="drawer-option">
             <button class="enable-notifications mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-color--accent">
               Habilitar Notificaciones
@@ -40,7 +40,7 @@
       <span class="mdl-layout-title">UTEQ</span>
       <nav class="mdl-navigation">
         <a class="mdl-navigation__link" href="/">Feed</a>
-        <a class="mdl-navigation__link" href="/help">Help</a>
+        <a class="mdl-navigation__link" href="/help/">Help</a>
         <div class="drawer-option">
           <button class="enable-notifications mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-color--accent">
             Habilitar Notificaciones
@@ -51,6 +51,21 @@
     <main class="mdl-layout__content mat-typography">
       <div id="create-post">
         <form>
+          <!-- Visor de cámara, captura y respaldo de archivo -->
+          <div style="text-align: center; margin-bottom: 12px;">
+            <video id="player" autoplay playsinline style="width: 100%; max-width: 320px; border-radius: 6px; display: none;"></video>
+            <canvas id="canvas" width="320" height="240" style="width: 100%; max-width: 320px; border-radius: 6px; display: none;"></canvas>
+            <div style="margin-top: 8px;">
+              <button class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored" id="capture-btn" type="button" style="display: none;">
+                Tomar Foto
+              </button>
+            </div>
+            <div id="pick-image" style="display: none; margin-top: 8px;">
+              <label for="image-picker" style="font-size: 13px; color: #555;">Seleccionar imagen del dispositivo:</label><br>
+              <input type="file" accept="image/*" id="image-picker">
+            </div>
+          </div>
+
           <div class="input-section mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
             <input class="mdl-textfield__input" type="text" id="title">
             <label class="mdl-textfield__label" for="title" name="title">Title</label>

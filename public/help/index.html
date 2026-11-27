@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>Ayuda - UTEQGram</title>
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,700" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/material-design-lite/1.3.0/material.indigo-pink.min.css">
+  <link rel="stylesheet" href="/src/css/app.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#3f51b5">
+  <style>
+    .help-container {
+      max-width: 720px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .help-card {
+      width: 100%;
+      margin-bottom: 20px;
+    }
+    .help-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .help-step i {
+      color: #3f51b5;
+      margin-top: 2px;
+    }
+    .contact-box {
+      background-color: #EEF7FF;
+      border-left: 4px solid #3f51b5;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <div class="mdl-layout mdl-js-layout mdl-layout--fixed-header">
+    <header class="mdl-layout__header">
+      <div class="mdl-layout__header-row">
+        <span class="mdl-layout-title">UTEQ</span>
+        <div class="mdl-layout-spacer"></div>
+        <nav class="mdl-navigation mdl-layout--large-screen-only">
+          <a class="mdl-navigation__link" href="/">Feed</a>
+          <a class="mdl-navigation__link" href="/help/">Help</a>
+          <div class="drawer-option">
+            <button class="enable-notifications mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-color--accent">
+              Habilitar Notificaciones
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <div class="mdl-layout__drawer">
+      <span class="mdl-layout-title">UTEQ</span>
+      <nav class="mdl-navigation">
+        <a class="mdl-navigation__link" href="/">Feed</a>
+        <a class="mdl-navigation__link" href="/help/">Help</a>
+        <div class="drawer-option">
+          <button class="enable-notifications mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-color--accent">
+            Habilitar
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <main class="mdl-layout__content mat-typography">
+      <div class="help-container">
+
+        <div class="mdl-card mdl-shadow--2dp help-card">
+          <div class="mdl-card__title">
+            <h2 class="mdl-card__title-text">Centro de Ayuda - UTEQGram</h2>
+          </div>
+          <div class="mdl-card__supporting-text">
+            <p>
+              <strong>UTEQGram</strong> es una Progressive Web App (PWA) diseñada para compartir momentos y experiencias
+              de la comunidad universitaria, incluso cuando no cuentas con conexión a internet.
+            </p>
+          </div>
+        </div>
+
+        <div class="mdl-card mdl-shadow--2dp help-card">
+          <div class="mdl-card__title">
+            <h2 class="mdl-card__title-text">¿Cómo usar la aplicación?</h2>
+          </div>
+          <div class="mdl-card__supporting-text">
+            <div class="help-step">
+              <i class="material-icons">add_a_photo</i>
+              <div>
+                <strong>Publicar un momento:</strong> Presiona el botón rosa <strong>+</strong> en la esquina inferior derecha,
+                captura una foto con tu cámara (o selecciona una imagen), escribe un título y ubicación, y pulsa publicar.
+              </div>
+            </div>
+
+            <div class="help-step">
+              <i class="material-icons">cloud_off</i>
+              <div>
+                <strong>Modo sin conexión (Offline):</strong> Si pierdes señal, tu publicación se guarda de forma segura en el
+                dispositivo y se sincroniza automáticamente con la nube al recuperar internet.
+              </div>
+            </div>
+
+            <div class="help-step">
+              <i class="material-icons">notifications_active</i>
+              <div>
+                <strong>Notificaciones:</strong> Abre el menú lateral y presiona <strong>Habilitar</strong> (o <strong>Habilitar Notificaciones</strong> en la barra superior) para recibir avisos en tu navegador.
+              </div>
+            </div>
+
+            <div class="help-step">
+              <i class="material-icons">install_mobile</i>
+              <div>
+                <strong>Instalar como App:</strong> Desde el menú de tu navegador selecciona <em>"Instalar aplicación"</em> o
+                <em>"Agregar a pantalla de inicio"</em> para usarla como app nativa.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mdl-card mdl-shadow--2dp help-card">
+          <div class="mdl-card__title">
+            <h2 class="mdl-card__title-text">Soporte y Contacto</h2>
+          </div>
+          <div class="mdl-card__supporting-text">
+            <p>¿Tienes problemas con la cámara, permisos o sincronización?</p>
+            <div class="contact-box">
+              <strong>Soporte Técnico UTEQGram</strong><br>
+              Universidad Tecnológica de Querétaro (UTEQ)<br>
+              Correo: soporte.uteqgram@uteq.edu.mx
+            </div>
+          </div>
+          <div class="mdl-card__actions mdl-card--border">
+            <a href="/" class="mdl-button mdl-button--colored mdl-js-button mdl-js-ripple-effect">
+              Volver al Feed
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/material-design-lite/1.3.0/material.min.js"></script>
+<script src="/src/js/idb.js"></script>
+<script src="/src/js/utility.js"></script>
+<script src="/src/js/app.js"></script>
+</body>
+</html>
