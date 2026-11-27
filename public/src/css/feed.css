@@ -1,15 +1,72 @@
 #create-post {
     z-index: 1001;
     position: fixed;
+    left: 0;
+    right: 0;
     width: 100%;
-    min-height: 100vh;
-    overflow-y: scroll;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
     bottom: 0;
     top: 56px;
-    background: white;
+    background: #ffffff;
     text-align: center;
+    padding: 20px 16px 48px;
+    box-sizing: border-box;
     transform: translateY(100vh);
     transition: transform 0.3s ease-out;
+}
+
+/* Encabezado del modal de nueva publicación */
+.create-post-header {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto 18px;
+    padding: 4px 8px 10px;
+    box-sizing: border-box;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.create-post-title {
+    margin: 0 0 6px;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #213448;
+}
+
+.create-post-subtitle {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: #6b7280;
+}
+
+/* Centrado limpio para cámara, canvas y controles en móvil y laptop */
+#create-post video,
+#create-post canvas,
+#player,
+#canvas {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin: 0 auto 16px;
+    border-radius: 14px;
+    background-color: #18181b;
+    object-fit: cover;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+#capture-btn {
+    display: block;
+    margin: 12px auto 20px;
+}
+
+#pick-image {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto 16px;
 }
 
 .main-image {
@@ -28,38 +85,107 @@
 
 .input-section {
     display: block;
+    width: 100%;
+    max-width: 340px;
     margin: 10px auto;
 }
 
+.input-section .mdl-textfield {
+    width: 100%;
+}
+
+/* Tarjetas adaptables a celular, tablet y escritorio */
 .shared-moment-card.mdl-card {
-    margin: 10px auto;
-    width: 80%;
+    margin: 16px auto;
+    width: 92%;
+    max-width: 560px;
+    min-height: auto;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 @media (min-width: 600px) {
+    #create-post {
+        top: 64px;
+        height: calc(100vh - 64px);
+        padding-top: 28px;
+    }
+
+    .create-post-title {
+        font-size: 1.45rem;
+    }
+
     .shared-moment-card.mdl-card {
-        width: 60%;
+        width: 72%;
+        margin: 20px auto;
     }
 }
 
 @media (min-width: 1000px) {
     .shared-moment-card.mdl-card {
-        width: 45%;
+        width: 48%;
+        max-width: 600px;
+        margin: 24px auto;
     }
 }
 
+/* Imagen dentro de la tarjeta sin deformarse */
+.shared-moment-card .mdl-card__media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: #f3f4f6;
+}
+
+.shared-moment-card .mdl-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Título adaptable para textos largos y cortos */
 .shared-moment-card .mdl-card__title {
-    height: 140px;
+    min-height: 90px;
+    height: auto;
+    padding: 14px 16px 10px;
+    align-items: flex-end;
+}
+
+.shared-moment-card .mdl-card__title-text {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.shared-moment-card .mdl-card__supporting-text {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 16px 14px;
+    font-size: 0.92rem;
+}
+
+@media (max-width: 599px) {
+    .create-post-title {
+        font-size: 1.18rem;
+    }
+
+    .create-post-subtitle {
+        font-size: 0.86rem;
+    }
 }
 
 @media (min-height: 700px) {
     .shared-moment-card .mdl-card__title {
-        height: 160px;
+        min-height: 110px;
     }
 }
 
 @media (min-height: 1000px) {
     .shared-moment-card .mdl-card__title {
-        height: 200px;
+        min-height: 130px;
     }
 }

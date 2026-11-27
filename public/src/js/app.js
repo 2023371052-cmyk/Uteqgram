@@ -22,13 +22,20 @@ function displayConfirmNotification() {
   if ('serviceWorker' in navigator) {
     var options = {
       body: '¡Notificaciones activadas en UTEQGram! Te avisaremos cuando se publiquen nuevos momentos.',
-      icon: '/src/images/main-image-sm.jpg',
+      icon: '/src/images/icon-192x192.png',
+      badge: '/src/images/icon-192x192.png',
       dir: 'ltr',
       lang: 'es-MX',
       vibrate: [100, 50, 200],
-      badge: '/src/images/main-image-sm.jpg',
       tag: 'confirm-notification',
-      renotify: true
+      renotify: true,
+      data: {
+        url: '/'
+      },
+      actions: [
+        { action: 'view', title: 'Abrir UTEQGram' },
+        { action: 'close', title: 'Cerrar' }
+      ]
     };
 
     navigator.serviceWorker.ready

@@ -19,6 +19,10 @@ var pictureDataUrl = null;
 var url = 'https://uteq-2f3ca-default-rtdb.firebaseio.com/POST.json';
 var networkDataReceived = false;
 
+function normalizePostId(rawId) {
+  return String(rawId || Date.now()).replace(/[:\.]/g, '-');
+}
+
 function initializeMedia() {
   pictureDataUrl = null;
   if (canvasElement) canvasElement.style.display = 'none';
@@ -102,21 +106,6 @@ if (imagePicker) {
 function openCreatePostModal() {
   createPostArea.style.transform = 'translateY(0)';
   initializeMedia();
-
-  if (typeof deferredPrompt !== 'undefined' && deferredPrompt) {
-    deferredPrompt.prompt();
-
-    deferredPrompt.userChoice.then(function (choiceResult) {
-      console.log(choiceResult.outcome);
-
-      if (choiceResult.outcome === 'dismissed') {
-        console.log('User cancelled installation');
-      } else {
-        console.log('User added to home screen');
-      }
-    });
-    deferredPrompt = null;
-  }
 }
 
 function closeCreatePostModal() {
@@ -138,8 +127,11 @@ function clearCards() {
 }
 
 function createCard(data) {
+  var safeId = normalizePostId(data.id);
+
   var cardWrapper = document.createElement('div');
   cardWrapper.className = 'shared-moment-card mdl-card mdl-shadow--2dp';
+  cardWrapper.id = 'post-' + safeId;
 
   var cardTitle = document.createElement('div');
   cardTitle.className = 'mdl-card__title';
@@ -151,7 +143,7 @@ function createCard(data) {
 
   var cardTitleTextElement = document.createElement('h2');
   cardTitleTextElement.style.color = 'white';
-  cardTitleTextElement.style.textShadow = '1px 1px 4px rgba(0,0,0,0.8)';
+  cardTitleTextElement.style.textShadow = '1px 1px 4px rgba(0,0,0,0.85)';
   cardTitleTextElement.className = 'mdl-card__title-text';
   cardTitleTextElement.textContent = data.title;
   cardTitle.appendChild(cardTitleTextElement);
@@ -166,21 +158,55 @@ function createCard(data) {
   sharedMomentsArea.appendChild(cardWrapper);
 }
 
+function highlightTargetPost() {
+  var params = new URLSearchParams(window.location.search);
+  var targetId = params.get('postId');
+  if (!targetId) return;
+
+  var normalizedTarget = normalizePostId(targetId);
+  var targetCard = document.getElementById('post-' + normalizedTarget);
+
+  if (targetCard) {
+    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    targetCard.style.boxShadow = '0 0 0 4px #3f51b5, 0 12px 24px rgba(63, 81, 181, 0.35)';
+    targetCard.style.transform = 'scale(1.015)';
+
+    setTimeout(function () {
+      targetCard.style.boxShadow = '';
+      targetCard.style.transform = '';
+      window.history.replaceState({}, document.title, '/');
+    }, 3200);
+  }
+}
+
 function updateUI(data) {
   clearCards();
   if (!data) return;
   for (var i = 0; i < data.length; i++) {
     createCard(data[i]);
   }
+  highlightTargetPost();
 }
 
-function notifyNewPost(title) {
+function notifyPostStatus(optionsConfig) {
   if ('serviceWorker' in navigator && Notification.permission === 'granted') {
+    var safeId = normalizePostId(optionsConfig.postId);
     navigator.serviceWorker.ready.then(function (swreg) {
-      swreg.showNotification('Nuevo post en UTEQGram', {
-        body: 'Se publicó: ' + title,
-        icon: '/src/images/main-image-sm.jpg',
-        tag: 'new-post-alert'
+      swreg.showNotification(optionsConfig.title, {
+        body: optionsConfig.body,
+        icon: '/src/images/icon-192x192.png',
+        badge: '/src/images/icon-192x192.png',
+        vibrate: [120, 60, 120],
+        tag: optionsConfig.tag || ('uteqgram-post-' + safeId),
+        renotify: true,
+        data: {
+          url: '/?postId=' + encodeURIComponent(safeId),
+          postId: safeId
+        },
+        actions: [
+          { action: 'view', title: 'Ver publicación' },
+          { action: 'close', title: 'Cerrar' }
+        ]
       });
     });
   }
@@ -196,9 +222,17 @@ fetch(url)
     console.log('From web', data);
     var dataArray = [];
     for (var key in data) {
-      dataArray.push(data[key]);
+      if (data[key] && typeof data[key] === 'object') {
+        if (!data[key].id) {
+          data[key].id = key;
+        }
+        dataArray.push(data[key]);
+      }
     }
     updateUI(dataArray);
+  })
+  .catch(function (err) {
+    console.log('Error al obtener posts de Firebase:', err);
   });
 
 // 2. Obtener datos de IndexedDB si no hay red o está offline
@@ -221,13 +255,14 @@ form.addEventListener('submit', function (event) {
   }
 
   var finalImage = pictureDataUrl || 'https://compraperfumesoriginales.com/product-images/image-not-found.jpg';
-  var postTitle = titleInput.value;
-  var postLocation = locationInput.value;
+  var postTitle = titleInput.value.trim();
+  var postLocation = locationInput.value.trim();
+  var cleanId = normalizePostId(new Date().toISOString());
 
   closeCreatePostModal();
 
   var post = {
-    id: new Date().toISOString(),
+    id: cleanId,
     title: postTitle,
     location: postLocation,
     image: finalImage
@@ -235,6 +270,7 @@ form.addEventListener('submit', function (event) {
 
   titleInput.value = '';
   locationInput.value = '';
+  pictureDataUrl = null;
 
   // Pintar de inmediato en pantalla sin recargar
   createCard(post);
@@ -246,16 +282,19 @@ form.addEventListener('submit', function (event) {
       console.log('Post guardado localmente en sync-posts (Modo Offline)');
       var snackbarContainer = document.querySelector('#confirmation-toast');
       if (snackbarContainer) {
-        var data = { message: '¡Tu post se guardó localmente en espera de red!' };
-        snackbarContainer.MaterialSnackbar.showSnackbar(data);
+        snackbarContainer.MaterialSnackbar.showSnackbar({
+          message: '¡Tu post se guardó localmente en espera de red!'
+        });
       }
     });
     return;
   }
 
-  // Si hay internet, intentamos enviar directamente a Firebase
-  fetch(url, {
-    method: 'POST',
+  // Si hay internet, guardamos en /POST/<cleanId>.json para mantener ID limpio y sincronizado
+  var singlePostUrl = 'https://uteq-2f3ca-default-rtdb.firebaseio.com/POST/' + cleanId + '.json';
+
+  fetch(singlePostUrl, {
+    method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json'
@@ -263,25 +302,35 @@ form.addEventListener('submit', function (event) {
     body: JSON.stringify(post)
   })
     .then(function (res) {
-      console.log('¡Post enviado directamente a Firebase!', res);
-      notifyNewPost(post.title);
+      if (!res.ok) {
+        throw new Error('Error al guardar en Firebase: ' + res.status);
+      }
+      return res.json();
+    })
+    .then(function () {
+      console.log('¡Post enviado directamente a Firebase!');
+      notifyPostStatus({
+        title: 'UTEQGram · ¡Post publicado!',
+        body: '"' + post.title + '" en ' + post.location + ' ya está visible.',
+        postId: post.id,
+        tag: 'new-post-' + post.id
+      });
       var snackbarContainer = document.querySelector('#confirmation-toast');
       if (snackbarContainer) {
-        var data = { message: '¡Post publicado con éxito!' };
-        snackbarContainer.MaterialSnackbar.showSnackbar(data);
+        snackbarContainer.MaterialSnackbar.showSnackbar({
+          message: '¡Post publicado con éxito!'
+        });
       }
     })
     .catch(function (err) {
       console.log('Error de red, guardando localmente en sync-posts...', err);
       writeData('sync-posts', post).then(function () {
         console.log('Post guardado localmente por fallo de red');
-        if (navigator.onLine) {
-          syncPendingPosts();
-        }
         var snackbarContainer = document.querySelector('#confirmation-toast');
         if (snackbarContainer) {
-          var data = { message: '¡Tu post se guardó localmente en espera de red!' };
-          snackbarContainer.MaterialSnackbar.showSnackbar(data);
+          snackbarContainer.MaterialSnackbar.showSnackbar({
+            message: '¡Tu post se guardó localmente en espera de red!'
+          });
         }
       });
     });
@@ -289,13 +338,19 @@ form.addEventListener('submit', function (event) {
 
 // 4. Sincronizar posts pendientes al recuperar internet con la ruta correcta hacia POST/
 function syncPendingPosts() {
-  console.log('posts pendientes en IndexedDB...');
+  if (!navigator.onLine) {
+    return;
+  }
+
+  console.log('Revisando posts pendientes en IndexedDB...');
   if ('indexedDB' in window && typeof readAllData === 'function') {
     readAllData('sync-posts').then(function (data) {
       if (data && data.length > 0) {
         console.log('Sincronizando posts pendientes con Firebase...', data);
+        var syncedItems = [];
+
         var syncPromises = data.map(function (dt) {
-          var cleanId = dt.id.replace(/[:\.]/g, '-');
+          var cleanId = normalizePostId(dt.id);
           var singlePostUrl = 'https://uteq-2f3ca-default-rtdb.firebaseio.com/POST/' + cleanId + '.json';
 
           return fetch(singlePostUrl, {
@@ -305,27 +360,49 @@ function syncPendingPosts() {
               'Accept': 'application/json'
             },
             body: JSON.stringify({
-              id: dt.id,
+              id: cleanId,
               title: dt.title,
               location: dt.location,
               image: dt.image
             })
           })
             .then(function (res) {
+              if (!res.ok) {
+                throw new Error('Error al sincronizar post: ' + res.status);
+              }
               return res.json();
             })
             .then(function (resData) {
               console.log('Post pendiente sincronizado con éxito!', resData);
+              syncedItems.push({
+                id: cleanId,
+                title: dt.title,
+                location: dt.location
+              });
               return deleteItemFromData('sync-posts', dt.id);
+            })
+            .catch(function (err) {
+              console.log('No se pudo sincronizar aún el post ' + cleanId + ':', err);
             });
         });
 
         Promise.all(syncPromises).then(function () {
-          console.log('Todos los posts sincronizados. Recargando página para mostrarlos...');
-          location.reload();
+          if (syncedItems.length > 0) {
+            var lastPost = syncedItems[syncedItems.length - 1];
+            notifyPostStatus({
+              title: 'UTEQGram · ¡Ya se subió tu post!',
+              body: '"' + lastPost.title + '" ya se sincronizó y está en línea.',
+              postId: lastPost.id,
+              tag: 'sync-post-' + lastPost.id
+            });
+            console.log('Posts sincronizados. Recargando página para mostrarlos...');
+            setTimeout(function () {
+              location.reload();
+            }, 600);
+          }
         });
       } else {
-        console.log('No hay posts pendientes profe en IndexedDB.');
+        console.log('No hay posts pendientes en IndexedDB.');
       }
     });
   }
@@ -334,6 +411,7 @@ function syncPendingPosts() {
 // Escuchar cuando el navegador recupera la conexión
 window.addEventListener('online', syncPendingPosts);
 window.addEventListener('load', function () {
+  highlightTargetPost();
   if (navigator.onLine) {
     syncPendingPosts();
   }
